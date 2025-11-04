@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>暖心提示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f5f5f7;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .control-panel {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            margin: 0 8px 10px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .start-btn {
+            background-color: #34c759;
+            color: white;
+        }
+        
+        .stop-btn {
+            background-color: #ff3b30;
+            color: white;
+        }
+        
+        .clear-btn {
+            background-color: #5856d6;
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+        
+        .counter {
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 弹窗样式 */
+        .tip-window {
+            position: absolute;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            font-size: 16px;
+            text-align: center;
+            z-index: 10;
+            animation: popIn 0.3s ease-out;
+            max-width: 80%;
+        }
+        
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        /* 适配iPhone等移动设备 */
+        @media (max-width: 768px) {
+            .control-panel {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+                display: block;
+                margin: 0 auto 10px;
+                width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="control-panel">
+        <h1>暖心小贴士</h1>
+        <button class="btn start-btn" id="startBtn">开始</button>
+        <button class="btn stop-btn" id="stopBtn" disabled>停止</button>
+        <button class="btn clear-btn" id="clearBtn">清除所有</button>
+        <div class="counter">
+            当前数量: <span id="count">0</span> / 300
+        </div>
+    </div>
+
+    <script>
+        // 配置参数
+        const MAX_WINDOWS = 300;
+        const INTERVAL = 300; // 弹窗间隔毫秒数
+        
+        // 暖心提示语列表
+        const tips = [
+            '多喝水哦~', '保持微笑呀', '每天都要元气满满',
+            '记得吃水果', '保持好心情', '好好爱自己', '我想你了',
+            '梦想成真', '期待下一次见面', '金榜题名',
+            '顺顺利利', '早点休息', '愿所有烦恼都消失',
+            '别熬夜', '今天过得开心嘛', '天冷了，多穿衣服',
+            '你真的很棒', '累了就休息一下', '今天也要加油呀',
+            '你值得被温柔对待', '一切都会好起来的', '阳光总在风雨后',
+            '你的努力有人看见', '笑一笑，十年少', '享受当下的每一刻'
+        ];
+        
+        // 背景颜色列表
+        const bgColors = [
+            '#ffccd5', '#cce5ff', '#ccffd5', '#f0e6ff',
+            '#fff8cc', '#ffebcc', '#ffd6cc', '#e6fffa',
+            '#ffe6f2', '#f7f7f7', '#e6f7ff', '#fff0f0',
+            '#f0fff4', '#fffbf0'
+        ];
+        
+        let windowCount = 0;
+        let intervalId = null;
+        const countElement = document.getElementById('count');
+        
+        // 创建一个暖心提示弹窗
+        function createWarmTip() {
+            if (windowCount >= MAX_WINDOWS) {
+                stopTips();
+                return;
+            }
+            
+            // 创建弹窗元素
+            const tipWindow = document.createElement('div');
+            tipWindow.className = 'tip-window';
+            
+            // 随机选择提示语和背景色
+            const tip = tips[Math.floor(Math.random() * tips.length)];
+            const bgColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+            
+            tipWindow.textContent = tip;
+            tipWindow.style.backgroundColor = bgColor;
+            
+            // 计算随机位置（确保弹窗完全显示在屏幕内）
+            const windowWidth = tipWindow.offsetWidth || 200;
+            const windowHeight = tipWindow.offsetHeight || 80;
+            const maxX = window.innerWidth - windowWidth;
+            const maxY = window.innerHeight - windowHeight;
+            
+            const x = Math.floor(Math.random() * maxX);
+            const y = Math.floor(Math.random() * maxY);
+            
+            tipWindow.style.left = `${x}px`;
+            tipWindow.style.top = `${y}px`;
+            
+            // 添加到页面
+            document.body.appendChild(tipWindow);
+            
+            // 更新计数器
+            windowCount++;
+            countElement.textContent = windowCount;
+        }
+        
+        // 开始自动弹出提示
+        function startTips() {
+            if (intervalId) return; // 防止重复启动
+            
+            // 立即创建一个，然后开始定时创建
+            createWarmTip();
+            intervalId = setInterval(createWarmTip, INTERVAL);
+            
+            // 更新按钮状态
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+        }
+        
+        // 停止弹出提示
+        function stopTips() {
+            if (intervalId) {
+                clearInterval(intervalId);
+                intervalId = null;
+            }
+            
+            // 更新按钮状态
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+        }
+        
+        // 清除所有提示弹窗
+        function clearAllTips() {
+            stopTips();
+            const tipWindows = document.getElementsByClassName('tip-window');
+            
+            // 从后往前删除，避免索引问题
+            while (tipWindows.length > 0) {
+                tipWindows[tipWindows.length - 1].remove();
+            }
+            
+            windowCount = 0;
+            countElement.textContent = windowCount;
+        }
+        
+        // 绑定按钮事件
+        document.getElementById('startBtn').addEventListener('click', startTips);
+        document.getElementById('stopBtn').addEventListener('click', stopTips);
+        document.getElementById('clearBtn').addEventListener('click', clearAllTips);
+    </script>
+</body>
+</html>
